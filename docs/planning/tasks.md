@@ -1,6 +1,6 @@
 # 実装タスク
 
-**完了したタスク:** TASK-01、TASK-02、TASK-03、TASK-04、TASK-05、TASK-06、TASK-07（G1承認済み）、TASK-08、TASK-09、TASK-10、TASK-11、TASK-12、TASK-13（G2承認済み）、TASK-14（協力者による確認は公開後に行う）、TASK-15（G3承認済み）
+**完了したタスク:** TASK-01、TASK-02、TASK-03、TASK-04、TASK-05、TASK-06、TASK-07（G1承認済み）、TASK-08、TASK-09、TASK-10、TASK-11、TASK-12、TASK-13（G2承認済み）、TASK-14（協力者による確認は公開後に行う）、TASK-15（G3承認済み）、TASK-16、TASK-17（協力者による確認は運営者が行う）
 
 共通の完了条件: 対応する仕様を満たす、型検査とビルドが通る、Claudeのレビューで重大な指摘が残っていない。担当と進め方は [ai-workflow.md](../operations/ai-workflow.md) を参照。
 

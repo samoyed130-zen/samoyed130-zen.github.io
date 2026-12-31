@@ -1,6 +1,6 @@
 # samoyed130-zen.github.io
 
-個人サイト（https://samoyed130-zen.github.io/ ）のリポジトリです。M2までの実装を終え、公開の承認（G3）を得ています。
+個人サイト（https://samoyed130-zen.github.io/ ）のリポジトリです。2026-12-31に公開しました。変更はブランチで作り、Pull Requestの検査に通してからmainに反映します。
 
 ## 開発環境
 
