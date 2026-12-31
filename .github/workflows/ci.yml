@@ -1,0 +1,87 @@
+name: CI and GitHub Pages
+
+'on':
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build:release
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run test:performance
+      - name: サイト内リンクを検査
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.25.0
+          # 別サイトの絶対URLは先に別ホストへ移し、オフライン検査の対象外にする。
+          args: >-
+            --offline --no-progress --root-dir "$GITHUB_WORKSPACE/dist"
+            --index-files index.html
+            --remap '^https?://samoyed130-zen\.github\.io/(portfolio|pulsar|Hanabee)([/?#]|$) https://external.invalid/${1}${2}'
+            --remap "^https?://samoyed130-zen\.github\.io/ file://$GITHUB_WORKSPACE/dist/"
+            --exclude "^file://$GITHUB_WORKSPACE/dist/(portfolio|pulsar|Hanabee)([/?#]|$)"
+            'dist/**/*.html'
+      - name: 検査済みの成果物を保存
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-pages:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 公開URLが HTTP 200 を返すことを確認
+        env:
+          SITE_URL: https://samoyed130-zen.github.io
+        run: |
+          failed=0
+          for path in / /works/ /about/ /portfolio/ /pulsar/ /Hanabee/; do
+            if ! status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --max-time 15 --retry 3 --retry-delay 2 "$SITE_URL$path") || [[ "$status" != 200 ]]; then
+              failed=1
+            fi
+            printf '%s %s\n' "$status" "$path"
+          done
+          exit "$failed"
+
+  external-links:
+    needs: deploy
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/links.yml

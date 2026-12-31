@@ -1,0 +1,27 @@
+profile:
+  displayName: samoyed130
+  intro: ゲームやグラフィックが好きで、創作活動をしています。
+  avatar:
+    src: ../assets/icon.png
+    alt: 黒縁の眼鏡をかけた、琥珀色の目のハスキー犬のイラスト
+    credit: Geminiで生成
+  interests:
+    - AI時代のデジタル表現
+    - 音楽、映像、ゲームの体験づくり
+  tools:
+    - "C++"
+    - "C#"
+    - "JavaScript"
+    - "HSP3"
+    - "Google Apps Script"
+    - "Tailwind CSS"
+  links:
+    - name: X
+      url: https://x.com/samoyed130_zen
+      primary: true
+    - name: GitHub
+      url: https://github.com/samoyed130-zen
+      primary: false
+    - name: Qiita
+      url: https://qiita.com/samoyed130-zen
+      primary: false

@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Props = Pick<CollectionEntry<'works'>['data'], 'play' | 'platform'>;
+const { play, platform } = Astro.props;
+---
+
+<div class="play-control">
+  <a class="play-button" href={play.url}>{play.label}</a>
+  <span class="play-platform">{platform}</span>
+</div>
+
+<style>
+  .play-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-16);
+  }
+
+  .play-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 12px var(--space-24);
+    background: var(--work-accent);
+    color: #111112;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    word-break: auto-phrase;
+  }
+
+  .play-button::after {
+    content: "→";
+    flex: none;
+    font-weight: 700;
+  }
+
+  .play-button:hover {
+    background: color-mix(in srgb, var(--work-accent) 84%, #ffffff);
+  }
+
+  .play-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .play-platform {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: color-mix(in srgb, #ffffff 86%, var(--work-ground));
+    word-break: auto-phrase;
+  }
+</style>

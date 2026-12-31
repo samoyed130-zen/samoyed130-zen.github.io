@@ -1,0 +1,21 @@
+---
+import WorkEntry from '../../components/WorkEntry.astro';
+import { ja } from '../../i18n/ja';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProfile } from '../../lib/singletons';
+import { getPublishedWorks } from '../../lib/works';
+
+const profile = await getProfile();
+const works = await getPublishedWorks();
+---
+
+<BaseLayout title={ja.works} description={ja.worksDescription} socialLinks={profile.links}>
+  <div class="inner page-header">
+    <div class="page-header-inner">
+      <h1 class="display page-title">{ja.works}</h1>
+    </div>
+  </div>
+  <section class="inner works-feed">
+    {works.map((work, index) => <WorkEntry work={work} first={index === 0} showDetails />)}
+  </section>
+</BaseLayout>

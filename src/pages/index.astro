@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import WorkEntry from '../components/WorkEntry.astro';
+import { ja } from '../i18n/ja';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/singletons';
+import { getPublishedWorks } from '../lib/works';
+
+const works = await getPublishedWorks();
+const profile = await getProfile();
+---
+
+<BaseLayout
+  title={ja.home}
+  description={profile.intro}
+  socialLinks={profile.links}
+>
+  <section class="inner hero-section">
+    <div class="hero-chassis optical-grid">
+      <div class="hero-screens">
+        {works.slice(0, 3).map((work) => {
+          const maxWidth = work.data.cover.src.width;
+          const widths = [320, 480, 640, 800].filter((w) => w <= maxWidth);
+          if (!widths.includes(maxWidth)) widths.push(maxWidth);
+          return (
+            <div
+              class="hero-screen"
+              style={{ '--work-accent': work.data.theme.accent }}
+            >
+              <Image
+                src={work.data.cover.src}
+                alt=""
+                widths={widths}
+                sizes="(min-width: 1024px) 720px, 440px"
+                loading="eager"
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div class="hero-identity">
+        <div class="hero-heading">
+          <div class="hero-avatar">
+            <Image
+              src={profile.avatar.src}
+              alt={profile.avatar.alt}
+              widths={[64, 96, 128, 192, 264]}
+              sizes="(min-width: 1024px) 88px, (min-width: 768px) 64px, 56px"
+              loading="eager"
+            />
+          </div>
+          <h1 class="display hero-title">{profile.displayName}</h1>
+        </div>
+        <p class="hero-intro">{profile.intro}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner works-feed">
+    {works.slice(0, 3).map((work, index) => <WorkEntry work={work} first={index === 0} />)}
+    {works.length > 3 && (
+      <p class="all-works-row"><a class="action" href="/works/">{ja.allWorks}</a></p>
+    )}
+  </section>
+</BaseLayout>

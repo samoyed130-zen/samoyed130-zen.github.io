@@ -1,0 +1,64 @@
+name: External link check
+
+'on':
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: external-link-check
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build:release
+      - name: 外部リンクを検査
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.25.0
+          fail: false
+          output: lychee/out.md
+          args: >-
+            --no-progress --scheme http --scheme https
+            --base-url https://samoyed130-zen.github.io/
+            --exclude '^https?://samoyed130-zen\.github\.io([/?#]|$)'
+            --exclude '^https?://x\.com/'
+            --include '^https?://samoyed130-zen\.github\.io/(portfolio|pulsar|Hanabee)([/?#]|$)'
+            'dist/**/*.html'
+      - name: 検査の実行エラーを報告
+        if: steps.lychee.outputs.exit_code != '0' && steps.lychee.outputs.exit_code != '2'
+        env:
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          printf 'lychee の終了コード: %s\n' "$LYCHEE_EXIT_CODE" >&2
+          exit 1
+      - name: リンク切れを Issue に報告
+        if: steps.lychee.outputs.exit_code == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_TITLE: 外部リンク切れ
+        run: |
+          issue_numbers=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"$ISSUE_TITLE\") | .number")
+          if [[ -n "$issue_numbers" ]]; then
+            gh issue comment "${issue_numbers%%$'\n'*}" --repo "$GITHUB_REPOSITORY" --body-file lychee/out.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body-file lychee/out.md
+          fi

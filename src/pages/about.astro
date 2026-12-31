@@ -1,0 +1,66 @@
+---
+import { ja } from '../i18n/ja';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/singletons';
+
+const profile = await getProfile();
+---
+
+<BaseLayout title={ja.about} description={ja.aboutDescription} socialLinks={profile.links}>
+  <div class="inner page-header">
+    <div class="page-header-inner">
+      <h1 class="display page-title">{ja.about}</h1>
+      <p class="page-lead">{profile.intro}</p>
+    </div>
+  </div>
+
+  <div class="inner monograph">
+    <section class="editorial-band">
+      <div class="band-head">
+        <h2>{ja.interests}</h2>
+      </div>
+      <div class="band-body">
+        <ul class="statement-list">
+          {profile.interests.map(item => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="editorial-band">
+      <div class="band-head">
+        <h2>{ja.tools}</h2>
+      </div>
+      <div class="band-body">
+        <ul class="tools-grid">
+          {profile.tools.map(item => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="editorial-band">
+      <div class="band-head">
+        <h2 id="connect">{ja.connect}</h2>
+      </div>
+      <div class="band-body">
+        <ul class="link-rows">
+          {profile.links.map(({ name, url, primary }) => (
+            <li class:list={[{ 'is-primary': primary }]}>
+              <a class="action" href={url}>{name}{primary && ja.primary}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="editorial-band">
+      <div class="band-head">
+        <h2>{ja.siteInfo}</h2>
+      </div>
+      <div class="band-body">
+        <p>{ja.personal}</p>
+        <p>{ja.analytics}</p>
+        <p>{ja.avatarCredit(profile.avatar.credit)}</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

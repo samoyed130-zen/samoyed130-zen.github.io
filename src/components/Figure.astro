@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  main?: boolean;
+  workId?: string;
+}
+
+const { src, alt, caption, main, workId } = Astro.props;
+const widths = [320, 480, 640, 800, 960, 1280, 1600].filter(width => width <= src.width);
+---
+
+{workId ? (
+  <figure class="cover">
+    <div class="reticle-frame">
+      <Image
+        src={src}
+        alt={alt}
+        style={{ '--transition': 'image-' + workId }}
+        widths={widths}
+        sizes="(min-width: 1280px) 720px, (min-width: 1024px) calc(58vw - 80px), (min-width: 768px) calc(100vw - 128px), calc(100vw - 64px)"
+        loading={main ? 'eager' : 'lazy'}
+      />
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+) : (
+  <figure class="gallery-figure">
+    <div class="gallery-matte optical-grid">
+      <Image
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes="(min-width: 1280px) 840px, (min-width: 1024px) calc(100vw - 404px), (min-width: 768px) calc(100vw - 128px), calc(100vw - 64px)"
+        loading={main ? 'eager' : 'lazy'}
+      />
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
+
+<style>
+  figure.cover {
+    margin: 0;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  figure.gallery-figure {
+    margin: var(--space-24) 0 0;
+    max-width: 880px;
+  }
+
+  .gallery-matte {
+    --stage-accent: var(--accent);
+    display: flex;
+    justify-content: center;
+    padding: var(--space-16);
+    background-color: var(--darkroom);
+    border: 1px solid var(--line-strong);
+  }
+
+  .gallery-matte img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  figcaption {
+    margin-top: var(--space-8);
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--accent);
+    font-size: 0.9375rem;
+    color: var(--muted);
+    word-break: auto-phrase;
+  }
+
+  @media (min-width: 768px) {
+    .gallery-matte {
+      padding: var(--space-24);
+    }
+  }
+</style>

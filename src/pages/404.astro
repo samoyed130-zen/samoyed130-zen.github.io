@@ -1,0 +1,19 @@
+---
+import { ja } from '../i18n/ja';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/singletons';
+
+const profile = await getProfile();
+---
+
+<BaseLayout title={ja.notFound} description={ja.notFound} socialLinks={profile.links} notFound>
+  <section class="inner not-found-wrap">
+    <div class="not-found-panel optical-grid">
+      <h1>{ja.notFound}</h1>
+      <ul class="not-found-links">
+        <li><a class="action" href="/">{ja.home}</a></li>
+        <li><a class="action" href="/works/">{ja.works}</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

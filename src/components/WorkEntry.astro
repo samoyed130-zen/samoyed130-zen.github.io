@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Figure from './Figure.astro';
+import { ja } from '../i18n/ja';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+  showDetails?: boolean;
+  first: boolean;
+}
+
+const { work: { id, data }, showDetails, first } = Astro.props;
+---
+
+<article
+  class="work-plate"
+  style={{ '--work-ground': data.theme.ground, '--work-accent': data.theme.accent }}
+>
+  <div class="work-grid">
+    <a class="work-link" href={`/works/${id}/`}>
+      <div class="work-stage optical-grid">
+        <Figure {...data.cover} main={first} workId={id} />
+      </div>
+      <div class="work-heading">
+        <div class="work-title-row">
+          <h2 class="display work-title" style={{ '--transition': 'title-' + id }}>{data.title}</h2>
+        </div>
+      </div>
+    </a>
+    <div class="work-copy">
+      <p class="work-tagline">{data.tagline}</p>
+      {showDetails && (
+        <div class="work-details">
+          <p class="work-platform">{ja.categories[data.category]}・{data.platform}</p>
+          {data.awards?.map(award => <p class="work-award"><span class="work-award-contest">{award.contest}</span>{award.name}</p>)}
+        </div>
+      )}
+    </div>
+  </div>
+</article>

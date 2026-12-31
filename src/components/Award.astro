@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { ja } from '../i18n/ja';
+
+type Props = NonNullable<CollectionEntry<'works'>['data']['awards']>[number];
+const { contest, description, name, url } = Astro.props;
+---
+
+<div class="award-card">
+  <h3 class="award-contest">{contest}</h3>
+  <p class="award-desc">{description}</p>
+  <p class="award-meta">
+    <span>{name}</span><span class="award-result-group"><a class="award-link" href={url}>{ja.result}</a></span>
+  </p>
+</div>
+
+<style>
+  .award-card {
+    padding-inline-start: var(--space-24);
+    border-inline-start: 3px solid var(--accent);
+  }
+
+  .award-card + .award-card {
+    margin-top: var(--space-24);
+  }
+
+  .award-contest {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .award-desc {
+    margin-top: var(--space-8);
+    color: var(--muted);
+  }
+
+  .award-meta {
+    margin-top: var(--space-8);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-16);
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .award-result-group {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .award-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 2px;
+    font-weight: 700;
+  }
+</style>

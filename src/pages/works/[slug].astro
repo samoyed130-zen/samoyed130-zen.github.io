@@ -1,0 +1,190 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getImage } from 'astro:assets';
+import Award from '../../components/Award.astro';
+import Credits from '../../components/Credits.astro';
+import Figure from '../../components/Figure.astro';
+import PlayLink from '../../components/PlayLink.astro';
+import { ja } from '../../i18n/ja';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProfile } from '../../lib/singletons';
+import { getPublishedWorks } from '../../lib/works';
+
+export async function getStaticPaths() {
+  const works = await getPublishedWorks();
+  return works.map(work => ({
+    params: { slug: work.id },
+    props: { work, others: works.filter(other => other.id !== work.id) },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { work, others } = Astro.props;
+const { data } = work;
+const profile = await getProfile();
+const ogImage = await getImage({
+  src: data.cover.src,
+  width: 1200,
+  height: 630,
+  format: 'jpg',
+  fit: 'contain',
+  background: data.theme.ground,
+});
+
+// Markdownの変換後に分け、コードブロック内の「##」は見出しとして扱わない。
+const html = work.rendered?.html ?? '';
+const headings = [...html.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)];
+const overview = headings.find(match => match[1] === ja.overview);
+const notes = headings.find(match => match[1] === ja.notes);
+if (!overview || (notes && (overview.index ?? 0) >= (notes.index ?? 0))) {
+  throw new Error(`${work.id}: 本文には「## 概要」が必要です。「## 制作ノート」を書く場合は概要の後に置いてください`);
+}
+
+const overviewIndex = overview.index ?? 0;
+const notesIndex = notes?.index;
+const overviewBody =
+  html.slice(0, overviewIndex) +
+  html.slice(overviewIndex + overview[0].length, notesIndex);
+const notesBody = notes ? html.slice((notesIndex ?? 0) + notes[0].length) : '';
+const hasArticles = Boolean(data.articles && data.articles.length > 0);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.tagline}
+  socialLinks={profile.links}
+  sharingImage={{ src: ogImage.src, alt: data.cover.alt }}
+>
+  <section class="inner work-hero-wrap">
+    <div
+      class="work-hero"
+      style={{ '--work-ground': data.theme.ground, '--work-accent': data.theme.accent }}
+    >
+      <div class="work-hero-stage optical-grid">
+        <Figure {...data.cover} main workId={work.id} />
+      </div>
+      <div class="work-hero-meta">
+        <h1 class="display work-hero-title" style={{ '--transition': 'title-' + work.id }}>
+          {data.title}
+        </h1>
+        <p class="work-hero-tagline">{data.tagline}</p>
+        <div class="work-hero-cta">
+          <PlayLink play={data.play} platform={data.platform} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="inner monograph">
+    <section class="editorial-band">
+      <div class="band-head">
+        <Fragment set:html={overview[0]} />
+      </div>
+      <div class="band-body">
+        <Fragment set:html={overviewBody} />
+        {data.gallery?.map(image => <Figure {...image} />)}
+      </div>
+    </section>
+
+    {notes && (
+      <section class="editorial-band">
+        <div class="band-head">
+          <Fragment set:html={notes[0]} />
+        </div>
+        <div class="band-body">
+          <Fragment set:html={notesBody} />
+        </div>
+      </section>
+    )}
+
+    {hasArticles ? (
+      <section class="editorial-band">
+        <div class="band-head">
+          <h2>{ja.articles}</h2>
+        </div>
+        <div class="band-body">
+          <ul class="link-rows">
+            {data.articles?.map(({ title, url }) => (
+              <li><a class="action" href={url}>{title}</a></li>
+            ))}
+          </ul>
+          {data.sourceUrl && (
+            <div class="source-row">
+              <ul class="link-rows">
+                <li><a class="action" href={data.sourceUrl}>{ja.source}</a></li>
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    ) : data.sourceUrl && (
+      <section class="editorial-band">
+        <div class="band-head">
+          <h2>{ja.source}</h2>
+        </div>
+        <div class="band-body">
+          <ul class="link-rows">
+            <li><a class="action" href={data.sourceUrl}>{ja.source}</a></li>
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="editorial-band">
+      <div class="band-head">
+        <h2>{ja.info}</h2>
+      </div>
+      <div class="band-body">
+        <dl class="spec-list">
+          <div class="spec-row">
+            <dt>{ja.tech}</dt>
+            <dd>
+              <ul class="tag-list">
+                {data.tech.map(item => <li>{item}</li>)}
+              </ul>
+            </dd>
+          </div>
+          <div class="spec-row">
+            <dt>{ja.released}</dt>
+            <dd><time datetime={data.releasedAt}>{ja.formatDate(data.releasedAt)}</time></dd>
+          </div>
+        </dl>
+        <Credits credits={data.credits} />
+      </div>
+    </section>
+
+    {data.awards && data.awards.length > 0 && (
+      <section class="editorial-band">
+        <div class="band-head">
+          <h2>{ja.awards}</h2>
+        </div>
+        <div class="band-body">
+          {data.awards.map(award => <Award {...award} />)}
+        </div>
+      </section>
+    )}
+
+    {others.length > 0 && (
+      <section class="editorial-band">
+        <div class="band-head">
+          <h2>{ja.others}</h2>
+        </div>
+        <div class="band-body">
+          <ul class="other-works">
+            {others.map(other => (
+              <li>
+                <a
+                  class="other-work-link"
+                  href={`/works/${other.id}/`}
+                  style={{ '--work-ground': other.data.theme.ground, '--work-accent': other.data.theme.accent }}
+                >
+                  <span class="display">{other.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
